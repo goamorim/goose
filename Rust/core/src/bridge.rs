@@ -3295,14 +3295,14 @@ fn matching_calibration_algorithm_run<'a>(
     provenance: &serde_json::Value,
     options: &CalibrationOptions,
 ) -> Option<&'a AlgorithmRunRecord> {
-    if let Some(run_id) = provenance_algorithm_run_id(provenance) {
-        if let Some(run) = algorithm_runs.iter().find(|run| {
+    if let Some(run_id) = provenance_algorithm_run_id(provenance)
+        && let Some(run) = algorithm_runs.iter().find(|run| {
             run.run_id.as_str() == run_id
                 && run.algorithm_id.as_str() == options.algorithm_id.as_str()
                 && run.version.as_str() == options.algorithm_version.as_str()
-        }) {
-            return Some(run);
-        }
+        })
+    {
+        return Some(run);
     }
 
     algorithm_runs.iter().find(|run| {
@@ -5766,7 +5766,7 @@ fn activity_list_sessions_with_metrics_bridge(
     for metric in metrics {
         metrics_by_session
             .entry(metric.activity_session_id.clone())
-            .or_insert_with(Vec::new)
+            .or_default()
             .push(metric);
     }
 
@@ -6970,7 +6970,7 @@ fn capture_arrival_plan_next_focus(
         arrival_action_is_local_health_validation,
         arrival_action_is_metric_input_work,
     ] {
-        if let Some(action) = actions.iter().find(|action| priority(action)).cloned() {
+        if let Some(action) = actions.iter().find(priority).cloned() {
             return Some(action);
         }
     }

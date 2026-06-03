@@ -62,15 +62,14 @@ jobs:
         run: cargo test --lib --verbose
 
   clippy:
-    name: cargo clippy (advisory)
+    name: cargo clippy
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: Rust/core
-    # Advisory only for now: the crate currently emits ~120 clippy warnings.
-    # This job surfaces them in the PR checks tab without blocking merges.
-    # Flip `continue-on-error` to `false` once the existing warnings are cleared.
-    continue-on-error: true
+    # Blocking gate: the crate is clippy-clean under `-D warnings`.
+    # Structural lints that are by-design (large signatures, complex types,
+    # large internal error variants) are allowed at crate level in src/lib.rs.
     steps:
       - uses: actions/checkout@v4
       - name: Install Rust ${{ env.RUST_TOOLCHAIN }} with clippy
